@@ -1,0 +1,67 @@
+{% extends "food_order/base.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-2">Your Shopping Cart</h1>
+
+{% if cart_data.items %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    {# Cart Items Column (Col 1 & 2) #}
+    <div class="lg:col-span-2 space-y-4">
+        <h2 class="text-2xl font-semibold text-gray-800">Order from: <span class="text-red-600">{{ cart_data.restaurant }}</span></h2>
+        
+        {% for item in cart_data.items %}
+        <div class="bg-white p-4 rounded-xl shadow-md flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="text-2xl text-red-600 font-bold w-12 text-center">{{ item.quantity }}x</div>
+                <div>
+                    <p class="text-lg font-semibold text-gray-900">{{ item.name }}</p>
+                    <p class="text-sm text-gray-500">₹{{ item.price }} each</p>
+                </div>
+            </div>
+            <div class="text-lg font-bold text-gray-700">₹{{ item.total }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {# Order Summary Column (Col 3) #}
+    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg h-fit">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Order Summary</h2>
+        
+        <div class="space-y-2 text-gray-600">
+            <div class="flex justify-between">
+                <span>Subtotal:</span>
+                <span class="font-medium">₹{{ cart_data.subtotal }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span>Delivery Fee:</span>
+                <span class="font-medium">₹{{ cart_data.delivery_fee }}</span>
+            </div>
+        </div>
+        
+        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+            <span class="text-xl font-bold text-gray-900">Total:</span>
+            <span class="text-xl font-bold text-red-600">₹{{ cart_data.total }}</span>
+        </div>
+        
+        <a href="{% url 'food_order:checkout' %}" class="w-full mt-6 block text-center py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
+            Proceed to Checkout
+        </a>
+        
+        {# Placeholder for Clear Cart button #}
+        <a href="{% url 'food_order:clear_cart' %}" class="w-full mt-3 py-2 red-outline font-semibold rounded-lg hover:bg-red-50 transition block text-center">
+            Clear Cart
+        </a>
+    </div>
+</div>
+{% else %}
+    <div class="p-10 bg-white rounded-xl shadow-lg text-center">
+        <p class="text-2xl text-gray-500 mb-4">Your cart is empty. Time to order some delicious food!</p>
+        <a href="{% url 'food_order:menu_list' %}" class="text-red-600 font-semibold hover:underline">
+            &larr; Start Shopping
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "food_order/base.html" %}
+
+{% block title %}Browse Menu{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-2">
+    {% if selected_restaurant %}
+        Menu from <span class="text-red-600">{{ selected_restaurant.name }}</span>
+    {% else %}
+        No Restaurants Available
+    {% endif %}
+</h1>
+
+{% if menu_items %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for item in menu_items %}
+    <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden">
+        {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-48 w-full object-cover">
+        {% else %}
+            <div class="h-48 w-full bg-gray-200 flex items-center justify-center text-gray-500">No Image</div>
+        {% endif %}
+
+        <div class="p-4">
+            <h2 class="text-xl font-bold text-gray-900">{{ item.name }}</h2>
+            <p class="text-gray-600 text-sm line-clamp-2">{{ item.description }}</p>
+            
+            <div class="flex justify-between items-center mt-3">
+                <span class="text-2xl font-extrabold text-red-600">₹{{ item.price }}</span>
+                
+                <form method="post" action="{% url 'food_order:add_to_cart' %}" class="flex items-center space-x-2">
+                    {% csrf_token %}
+                    
+                    {# The AddToCartForm is rendered manually here for Tailwind control #}
+                    <input type="hidden" name="menu_item_id" value="{{ item.id }}">
+                    <input type="number" name="quantity" value="1" min="1" class="w-16 px-2 py-1 border border-gray-300 rounded-md text-center text-sm">
+                    
+                    <button type="submit" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-red-700 transition">
+                        Add to Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    <p class="text-lg text-gray-500 text-center p-10">No items available on the menu right now.</p>
+{% endif %}
+{% endblock %}

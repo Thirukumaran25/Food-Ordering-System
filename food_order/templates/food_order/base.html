@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Food Order{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a custom color palette for food themes */
+        .prose img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+        .red-btn { background-color: #ef4444; } /* red-500 */
+        .red-btn:hover { background-color: #dc2626; } /* red-600 */
+        .red-outline { border: 1px solid #ef4444; color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'food_order:menu_list' %}" class="text-2xl font-bold text-red-600">🍕 FoodDrop</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'food_order:view_cart' %}" class="relative p-2 text-gray-600 hover:text-red-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        {# Basic cart item count (requires a context processor for accuracy) #}
+                        {% with cart_count=request.session.cart|length %}
+                        {% if cart_count %}
+                        <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">{{ cart_count }}</span>
+                        {% endif %}
+                        {% endwith %}
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.restaurant_profile %}
+                            <a href="{% url 'food_order:restaurant_dashboard' %}" class="px-3 py-2 text-sm font-medium text-red-600 border border-red-600 rounded-md hover:bg-red-50">Dashboard</a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="px-3 py-2 text-sm font-medium text-white bg-gray-500 rounded-md hover:bg-gray-600">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="px-3 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="p-4 rounded-md mb-4 text-white
+                    {% if message.tags == 'success' %}bg-green-500{% elif message.tags == 'error' %}bg-red-500{% else %}bg-blue-500{% endif %}"
+                    role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

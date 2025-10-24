@@ -1,0 +1,98 @@
+{% extends "food_order/base.html" %}
+
+{% block title %}Restaurant Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-8">
+    <header class="bg-white shadow-md p-6 rounded-xl mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900">
+                Dashboard: <span class="text-red-600">{{ restaurant.name }}</span>
+            </h1>
+            <p class="text-gray-600">Manage incoming orders and your menu.</p>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        
+        {# Orders Management (Col 1 & 2) #}
+        <div class="xl:col-span-2">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex justify-between items-center">
+                Incoming Orders
+                <span class="text-sm font-normal text-gray-500">Total: {{ orders.count }}</span>
+            </h2>
+            
+            <div class="space-y-4">
+                {% for order in orders %}
+                <div class="bg-white p-5 rounded-xl shadow-lg border-l-4 
+                    {% if order.status == 'pending' %}border-yellow-500{% elif order.status == 'delivered' %}border-green-500{% else %}border-red-500{% endif %}">
+                    
+                    <div class="flex justify-between items-center border-b pb-2 mb-3">
+                        <span class="text-lg font-bold text-gray-900">Order #{{ order.id }}</span>
+                        <span class="px-3 py-1 text-sm font-semibold rounded-full 
+                            {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'delivered' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+
+                    <p class="text-sm text-gray-600">
+                        Total: <span class="font-bold text-lg text-red-600">₹{{ order.total_price }}</span>
+                        | Placed: {{ order.order_date|date:"H:i, M d" }}
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        Delivery to: {{ order.address }} ({{ order.phone }})
+                    </p>
+                    
+                    <ul class="mt-3 text-sm text-gray-700 space-y-1">
+                        {% for item in order.items.all %}
+                            <li class="pl-2 border-l border-red-300">{{ item.quantity }}x {{ item.menu_item.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    {# Placeholder: Add a form here to update order status #}
+                    <div class="mt-4 pt-3 border-t text-sm">
+                        <button class="bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-600">Update Status</button>
+                        <span class="ml-4 text-gray-500">e.g., Confirmed, Preparing...</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-6 bg-white rounded-xl shadow-md text-center">
+                    <p class="text-xl text-gray-500">No new orders at the moment. Take a break! ☕</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        {# Menu Management (Col 3) #}
+        <div class="xl:col-span-1">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex justify-between items-center">
+                Menu Items
+                <a href="{% url 'food_order:add_menu_item' %}" class="inline-flex items-center text-sm text-white bg-green-500 px-3 py-1 rounded-md hover:bg-green-600 transition">
+                    + Add New Item
+                </a>
+            </h2>
+
+            <div class="bg-white rounded-xl shadow-lg divide-y divide-gray-100">
+                {% for item in menu_items %}
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50">
+                    <div>
+                        <p class="font-semibold text-gray-900">{{ item.name }}</p>
+                        <p class="text-sm text-red-600 font-bold">₹{{ item.price }}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full 
+                            {% if item.is_available %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ item.is_available|yesno:"Available,Hidden" }}
+                        </span>
+                        <a href="{% url 'food_order:edit_menu_item' item.id %}" class="ml-3 text-sm text-blue-500 hover:text-blue-700">Edit</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="p-4 text-center text-gray-500">No items on the menu. Click "Add New Item" to start!</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
